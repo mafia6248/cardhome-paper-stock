@@ -3,35 +3,94 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>自備紙張即時庫存查詢與發印前叫紙推估</title>
+<title>自備紙張叫紙試算與即時庫存查詢</title>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; background: #f4f6f9; padding: 20px; color: #222; margin: 0; }
-  .container { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
-  .card { background: #fff; padding: 22px 24px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
-  .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid #eee; padding-bottom: 12px; }
-  .header h2 { margin: 0; font-size: 1.4em; color: #1e293b; }
-  .period-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; }
-  .period-title { font-weight: 700; color: #1e40af; font-size: 0.96em; }
-  .period-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .period-select { padding: 6px 10px; border: 1px solid #93c5fd; border-radius: 6px; font-family: inherit; font-size: 0.9em; background: #fff; color: #1e293b; }
-  .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .updated { font-size: 0.9em; color: #64748b; }
-  .btn-refresh { background: #1976d2; color: #fff; border: none; border-radius: 6px; padding: 6px 14px; font-size: 0.9em; cursor: pointer; font-family: inherit; font-weight: 600; }
+  body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; background: #f4f6f9; padding: 16px; color: #222; margin: 0; }
+  .container { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .card { background: #fff; padding: 18px 20px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+
+  /* 頂部：叫紙推估主卡（插卡 + 說明書 合併置頂） */
+  .order-card { border: 2px solid #2563eb; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 2px solid #eff6ff; }
+  .top-bar h2 { margin: 0; font-size: 1.25em; color: #1e3a8a; }
+  .top-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .seg-group { display: inline-flex; background: #f1f5f9; border-radius: 8px; padding: 2px; border: 1px solid #cbd5e1; }
+  .seg-btn { border: none; background: transparent; color: #475569; padding: 4px 10px; font-size: 0.82em; font-weight: 700; border-radius: 6px; cursor: pointer; font-family: inherit; }
+  .seg-btn.active { background: #2563eb; color: #fff; }
+  .mini-select { border: 1px solid #cbd5e1; background: #fff; border-radius: 7px; padding: 5px 8px; font-size: 0.83em; font-weight: 700; color: #334155; font-family: inherit; }
+  .btn-copy { background: #0f766e; color: #fff; border: none; border-radius: 7px; padding: 6px 12px; font-size: 0.85em; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-copy:hover { background: #115e59; }
+  .copy-msg { font-size: 0.82em; color: #059669; font-weight: 700; }
+
+  /* 兩欄並排精簡輸入區：左插卡、右說明書 */
+  .dual-input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 820px) { .dual-input-grid { grid-template-columns: 1fr; } }
+  .panel { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; }
+  .panel-title { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .panel-title strong { font-size: 0.98em; color: #0f172a; }
+  .panel-title span { font-size: 0.78em; color: #64748b; }
+
+  .row-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .inline-row { display: grid; grid-template-columns: 88px 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .inline-row:last-child { margin-bottom: 0; }
+  .inline-row .tag-paper { font-size: 0.88em; font-weight: 700; color: #1e293b; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 0.78em; font-weight: 700; color: #475569; }
+  .field input { width: 100%; padding: 7px 9px; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 0.96em; font-weight: 700; font-family: inherit; color: #0f172a; background: #fff; }
+  .field input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
+
+  .quick-pages { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .quick-pages span { font-size: 0.76em; color: #64748b; }
+  .chip { border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; border-radius: 999px; padding: 2px 9px; font-size: 0.78em; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .chip:hover { background: #2563eb; color: #fff; }
+
+  /* 4品項叫紙結果卡（插卡2種 + 說明書2種，一目了然） */
+  .verdict-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 960px) { .verdict-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .verdict-grid { grid-template-columns: 1fr; } }
+  .vbox { border-radius: 10px; padding: 12px 14px; border: 2px solid #cbd5e1; background: #f8fafc; display: flex; flex-direction: column; gap: 5px; }
+  .vbox.need { border-color: #ef4444; background: #fef2f2; }
+  .vbox.ok { border-color: #10b981; background: #ecfdf5; }
+  .vbox.idle { border-color: #e2e8f0; background: #f8fafc; }
+  .vb-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .vb-name { font-weight: 800; font-size: 0.94em; color: #0f172a; }
+  .vb-cat { font-size: 0.74em; color: #64748b; font-weight: 600; }
+  .vb-pill { padding: 2px 8px; border-radius: 999px; font-size: 0.75em; font-weight: 800; white-space: nowrap; }
+  .vb-pill.need { background: #dc2626; color: #fff; }
+  .vb-pill.ok { background: #059669; color: #fff; }
+  .vb-pill.idle { background: #cbd5e1; color: #334155; }
+  .vb-num { font-size: 1.32em; font-weight: 800; font-variant-numeric: tabular-nums; margin: 2px 0; }
+  .vb-num.need { color: #b91c1c; }
+  .vb-num.ok { color: #047857; }
+  .vb-num.idle { color: #64748b; }
+  .vb-meta { font-size: 0.79em; color: #475569; line-height: 1.55; border-top: 1px dashed #cbd5e1; padding-top: 6px; }
+  .vb-meta b { color: #0f172a; }
+
+  /* 下方：即時庫存查詢表 */
+  .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+  .header h2 { margin: 0; font-size: 1.25em; color: #1e293b; }
+  .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .updated { font-size: 0.86em; color: #64748b; }
+  .btn-refresh { background: #1976d2; color: #fff; border: none; border-radius: 6px; padding: 6px 13px; font-size: 0.88em; cursor: pointer; font-family: inherit; font-weight: 600; }
   .btn-refresh:hover { background: #1565c0; }
 
-  /* 缺紙即時警示橫幅 */
-  .alert-banner { display: none; background: #fef2f2; border: 2px solid #ef4444; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; color: #991b1b; }
+  .period-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 9px 14px; margin-bottom: 12px; }
+  .period-title { font-weight: 700; color: #1e40af; font-size: 0.93em; }
+  .period-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .period-select { padding: 5px 10px; border: 1px solid #93c5fd; border-radius: 6px; font-family: inherit; font-size: 0.88em; background: #fff; color: #1e293b; }
+
+  .alert-banner { display: none; background: #fef2f2; border: 1.5px solid #ef4444; border-radius: 9px; padding: 10px 14px; margin-bottom: 12px; color: #991b1b; font-size: 0.9em; }
   .alert-banner.warn { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
   .alert-banner.ok { background: #ecfdf5; border-color: #10b981; color: #065f46; }
-  .alert-banner h3 { margin: 0 0 6px 0; font-size: 1.02em; display: flex; align-items: center; gap: 6px; }
-  .alert-list { margin: 4px 0 0 18px; padding: 0; font-size: 0.93em; line-height: 1.7; }
+  .alert-banner h3 { margin: 0 0 4px 0; font-size: 0.96em; }
+  .alert-list { margin: 2px 0 0 18px; padding: 0; line-height: 1.6; }
 
   .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; margin-top: 4px; min-width: 680px; font-size: 1rem; }
-  th, td { border: 1px solid #cbd5e1; padding: 11px 12px; text-align: right; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; margin-top: 4px; min-width: 660px; font-size: 0.98rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: right; font-variant-numeric: tabular-nums; }
   th { background: #fff; text-align: center; font-weight: 700; color: #1e293b; }
-  thead tr.sub-head th { background: #f8fafc; font-weight: 600; font-size: 0.94em; }
+  thead tr.sub-head th { background: #f8fafc; font-weight: 600; font-size: 0.92em; }
   td:first-child { text-align: center; font-weight: 600; background: #fff; }
   .col-opening { background: #fff2cc; }
   .col-inbound { background: #e2efda; color: #c00000; font-weight: 600; }
@@ -50,168 +109,103 @@
   .detail-item:last-child { border-bottom: none; }
   .side-tag { display: inline-block; padding: 0 5px; border-radius: 4px; font-size: 0.85em; font-weight: bold; background: #e2e8f0; color: #334155; }
   .side-tag.w { background: #dbeafe; color: #1d4ed8; }
-  tfoot td { text-align: left; font-size: 0.86em; color: #475569; background: #fff; font-weight: normal; padding: 8px 12px; }
-  .error-box { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 14px 16px; border-radius: 8px; margin-top: 12px; display: none; }
-  .footer-hint { margin-top: 12px; font-size: 0.85em; color: #64748b; }
-
-  /* 發印前叫紙推估專區（操作說明書 + 插卡） */
-  .manual-card { border: 2px solid #2563eb; }
-  .manual-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid #eff6ff; padding-bottom: 12px; }
-  .manual-head h3 { margin: 0; font-size: 1.24em; color: #1e3a8a; }
-  .manual-head .sub { font-size: 0.87em; color: #475569; margin-top: 4px; }
-
-  /* 推估基準模式切換器 */
-  .base-switch { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 14px; margin-bottom: 14px; }
-  .base-switch .bs-label { font-size: 0.86em; font-weight: 700; color: #334155; margin-right: 4px; }
-  .mode-btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 7px; padding: 6px 12px; font-size: 0.86em; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s; }
-  .mode-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
-  .base-hint { font-size: 0.82em; color: #64748b; width: 100%; margin-top: 2px; }
-
-  .spec-strip { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px; padding: 12px 16px; margin-bottom: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 0.88em; }
-  @media (max-width: 780px) { .spec-strip { grid-template-columns: 1fr; } }
-  .spec-item { display: flex; flex-direction: column; gap: 2px; }
-  .spec-item .s-k { color: #64748b; font-size: 0.85em; font-weight: 600; }
-  .spec-item .s-v { color: #0f172a; font-weight: 700; }
-
-  .manual-inputs { display: grid; grid-template-columns: 1.2fr 1.2fr 0.9fr; gap: 14px; align-items: end; }
-  @media (max-width: 720px) { .manual-inputs { grid-template-columns: 1fr; } }
-  .field { display: flex; flex-direction: column; gap: 6px; }
-  .field label { font-size: 0.88em; font-weight: 700; color: #1e293b; }
-  .field input, .field select { padding: 10px 12px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 1.05em; font-family: inherit; font-weight: 700; color: #0f172a; }
-  .field input:focus, .field select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
-  .quick-pages { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
-  .quick-pages span { font-size: 0.82em; color: #64748b; }
-  .chip { border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; border-radius: 999px; padding: 4px 11px; font-size: 0.82em; font-weight: 700; cursor: pointer; font-family: inherit; }
-  .chip:hover { background: #2563eb; color: #fff; }
-
-  .manual-verdict-grid { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 760px) { .manual-verdict-grid { grid-template-columns: 1fr; } }
-  .verdict-box { border-radius: 10px; padding: 16px 18px; border: 2px solid #cbd5e1; background: #f8fafc; display: flex; flex-direction: column; gap: 8px; }
-  .verdict-box.need { border-color: #ef4444; background: #fef2f2; }
-  .verdict-box.ok { border-color: #10b981; background: #ecfdf5; }
-  .vb-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .vb-title { font-weight: 800; font-size: 1.05em; color: #0f172a; }
-  .vb-badge { padding: 4px 12px; border-radius: 999px; font-size: 0.86em; font-weight: 800; }
-  .vb-badge.need { background: #dc2626; color: #fff; }
-  .vb-badge.ok { background: #059669; color: #fff; }
-  .vb-main { font-size: 1.48em; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .vb-main.need { color: #b91c1c; }
-  .vb-main.ok { color: #047857; }
-  .vb-rows { font-size: 0.88em; color: #334155; line-height: 1.72; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
-  .vb-rows b { color: #0f172a; }
-
-  .btn-copy-plan { background: #0f766e; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.88em; font-weight: 700; cursor: pointer; font-family: inherit; }
-  .btn-copy-plan:hover { background: #115e59; }
-  .copy-msg { font-size: 0.85em; color: #059669; font-weight: 700; margin-left: 8px; }
-
-  /* 摺疊：其他紙種通用試算 */
-  details.other-calc { background: #fff; border-radius: 12px; padding: 16px 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
-  details.other-calc summary { cursor: pointer; font-weight: 700; color: #334155; font-size: 0.98em; }
-  .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: end; margin-top: 14px; }
-  @media (max-width: 760px) { .calc-grid { grid-template-columns: 1fr 1fr; } }
-  .calc-result { margin-top: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  @media (max-width: 720px) { .calc-result { grid-template-columns: 1fr; } }
-  .metric { display: flex; flex-direction: column; gap: 3px; }
-  .metric .m-label { font-size: 0.82em; color: #64748b; font-weight: 600; }
-  .metric .m-val { font-size: 1.25em; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; }
-  .metric .m-val.need { color: #dc2626; }
-  .metric .m-val.good { color: #059669; }
-  .metric .m-note { font-size: 0.78em; color: #64748b; }
+  tfoot td { text-align: left; font-size: 0.84em; color: #475569; background: #fff; font-weight: normal; padding: 7px 12px; }
+  .error-box { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 12px 16px; border-radius: 8px; margin-top: 10px; display: none; }
+  .footer-hint { margin-top: 10px; font-size: 0.83em; color: #64748b; }
 </style>
 </head>
 <body>
 <div class="container">
-  <!-- 區塊 1：發印前叫紙推估（操作說明書固定規格） -->
-  <div class="card manual-card">
-    <div class="manual-head">
-      <div>
-        <h3>發印前叫紙推估｜操作說明書（聯絡書）</h3>
-        <div class="sub">適用於<strong>尚未發印前</strong>推估備紙量：尺寸與拼版方式固定，只要輸入「內頁頁數」與「印製本數」，立即算出封面與內頁要準備多少紙、是否需要叫紙！</div>
-      </div>
-      <div>
-        <button type="button" class="btn-copy-plan" onclick="copyManualOrderPlan()">複製叫紙明細</button>
+  <!-- 區塊 1（置頂）：發印前叫紙試算（插卡 + 操作說明書） -->
+  <div class="card order-card">
+    <div class="top-bar">
+      <h2>發印前叫紙試算｜插卡 ＋ 操作說明書</h2>
+      <div class="top-tools">
+        <div class="seg-group" title="選擇扣除哪一欄餘料作為推估基準">
+          <button type="button" id="btnModeCurrent" class="seg-btn active" onclick="setCalcBaseMode('current')">依目前餘料</button>
+          <button type="button" id="btnModeOpening" class="seg-btn" onclick="setCalcBaseMode('opening')">依上檔餘料</button>
+        </div>
+        <select id="globalSpoilage" class="mini-select" onchange="recalcAll()" title="每台印刷放數">
+          <option value="100" selected>放數 100張/台</option>
+          <option value="80">放數 80張/台</option>
+        </select>
+        <button type="button" class="btn-copy" onclick="copyFullOrderPlan()">複製叫紙明細</button>
         <span id="copyPlanMsg" class="copy-msg"></span>
       </div>
     </div>
 
-    <!-- 推估基準選擇（區分「尚未發印前」vs「下檔規劃」） -->
-    <div class="base-switch">
-      <span class="bs-label">推估基準餘料：</span>
-      <button type="button" id="btnModeNext" class="mode-btn active" onclick="setCalcBaseMode('current')">以目前結餘推估（尚未發印／下檔備紙）</button>
-      <button type="button" id="btnModePreprint" class="mode-btn" onclick="setCalcBaseMode('opening')">以上檔餘料模擬（假設本檔尚未進紙與發印）</button>
-      <div id="baseModeHint" class="base-hint">正在載入即時庫存餘料...</div>
-    </div>
-
-    <!-- 固定規格欄位 -->
-    <div class="spec-strip">
-      <div class="spec-item">
-        <span class="s-k">成品尺寸與印刷（固定）</span>
-        <span class="s-v">A4（210 × 297 mm）雙面彩色印刷</span>
-      </div>
-      <div class="spec-item">
-        <span class="s-k">封面用紙規格（固定 4 頁）</span>
-        <span class="s-v">G1K-300P銅西（菊全 25×35｜4模/張）</span>
-      </div>
-      <div class="spec-item">
-        <span class="s-k">內頁用紙規格（16頁/台）</span>
-        <span class="s-v">G1-80P雪（菊全 25×35｜零頭自動折算 8頁/4頁台）</span>
-      </div>
-    </div>
-
-    <!-- 客戶輸入區：只需輸入頁數與本數 -->
-    <div class="manual-inputs">
-      <div class="field">
-        <label for="mPages">預計印製「內頁頁數」（頁）</label>
-        <input type="number" id="mPages" value="144" min="4" max="512" step="2" placeholder="例如：74、104、144" oninput="calcManual()">
-      </div>
-      <div class="field">
-        <label for="mCopies">預計印製「說明書本數」（本）</label>
-        <input type="number" id="mCopies" value="4800" min="100" step="100" placeholder="例如：4800" oninput="calcManual()">
-      </div>
-      <div class="field">
-        <label for="mSpoilage">每台印刷放數（張）</label>
-        <select id="mSpoilage" onchange="calcManual()">
-          <option value="100" selected>標準安全 100 張/台（建議）</option>
-          <option value="80">節省放數 80 張/台</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="quick-pages">
-      <span>常用頁數快選：</span>
-      <button type="button" class="chip" onclick="setManualPages(40)">40 頁</button>
-      <button type="button" class="chip" onclick="setManualPages(52)">52 頁</button>
-      <button type="button" class="chip" onclick="setManualPages(74)">74 頁</button>
-      <button type="button" class="chip" onclick="setManualPages(96)">96 頁</button>
-      <button type="button" class="chip" onclick="setManualPages(104)">104 頁</button>
-      <button type="button" class="chip" onclick="setManualPages(128)">128 頁</button>
-      <button type="button" class="chip" onclick="setManualPages(144)">144 頁</button>
-      <button type="button" class="chip" onclick="setManualPages(192)">192 頁</button>
-    </div>
-
-    <!-- 即時試算結論（內頁 + 封面） -->
-    <div class="manual-verdict-grid">
-      <div id="innerBox" class="verdict-box">
-        <div class="vb-top">
-          <span class="vb-title">內頁：G1-80P雪</span>
-          <span id="innerBadge" class="vb-badge">計算中</span>
+    <!-- 精簡雙欄輸入：左＝插卡、右＝說明書 -->
+    <div class="dual-input-grid">
+      <!-- 左：插卡 -->
+      <div class="panel">
+        <div class="panel-title">
+          <strong>插卡（2K 單面）</strong>
+          <span>規格：2K 3143｜不印填 0</span>
         </div>
-        <div id="innerMain" class="vb-main">-</div>
-        <div id="innerRows" class="vb-rows">-</div>
+        <div class="inline-row">
+          <div class="tag-paper">2K-銅西</div>
+          <div class="field">
+            <label for="cCopperPlates">預計台數</label>
+            <input type="number" id="cCopperPlates" value="10" min="0" step="1" oninput="recalcAll()">
+          </div>
+          <div class="field">
+            <label for="cCopperNet">每台正數(張)</label>
+            <input type="number" id="cCopperNet" value="4770" min="0" step="10" oninput="recalcAll()">
+          </div>
+        </div>
+        <div class="inline-row">
+          <div class="tag-paper">2K-合成</div>
+          <div class="field">
+            <label for="cSynthPlates">預計台數</label>
+            <input type="number" id="cSynthPlates" value="0" min="0" step="1" oninput="recalcAll()">
+          </div>
+          <div class="field">
+            <label for="cSynthNet">每台正數(張)</label>
+            <input type="number" id="cSynthNet" value="4780" min="0" step="10" oninput="recalcAll()">
+          </div>
+        </div>
       </div>
 
-      <div id="coverBox" class="verdict-box">
-        <div class="vb-top">
-          <span class="vb-title">封面：G1K-300P銅西（固定 4 頁）</span>
-          <span id="coverBadge" class="vb-badge">計算中</span>
+      <!-- 右：操作說明書 -->
+      <div class="panel">
+        <div class="panel-title">
+          <strong>操作說明書（聯絡書）</strong>
+          <span>固定 A4 雙面｜16頁/台＋封面4頁(4模)＋裝訂損50</span>
         </div>
-        <div id="coverMain" class="vb-main">-</div>
-        <div id="coverRows" class="vb-rows">-</div>
+        <div class="row-inputs">
+          <div class="field">
+            <label for="mPages">內頁頁數（頁）</label>
+            <input type="number" id="mPages" value="144" min="0" max="512" step="2" oninput="recalcAll()">
+          </div>
+          <div class="field">
+            <label for="mCopies">印製本數（本）</label>
+            <input type="number" id="mCopies" value="4800" min="0" step="100" oninput="recalcAll()">
+          </div>
+        </div>
+        <div class="quick-pages">
+          <span>快選頁數：</span>
+          <button type="button" class="chip" onclick="setManualPages(40)">40</button>
+          <button type="button" class="chip" onclick="setManualPages(52)">52</button>
+          <button type="button" class="chip" onclick="setManualPages(74)">74</button>
+          <button type="button" class="chip" onclick="setManualPages(96)">96</button>
+          <button type="button" class="chip" onclick="setManualPages(104)">104</button>
+          <button type="button" class="chip" onclick="setManualPages(128)">128</button>
+          <button type="button" class="chip" onclick="setManualPages(144)">144</button>
+          <button type="button" class="chip" onclick="setManualPages(192)">192</button>
+        </div>
       </div>
+    </div>
+
+    <!-- 4 品項叫紙結論（插卡 2 種 + 說明書 2 種） -->
+    <div class="verdict-grid">
+      <div id="vbox-copper" class="vbox"></div>
+      <div id="vbox-synth" class="vbox"></div>
+      <div id="vbox-snow" class="vbox"></div>
+      <div id="vbox-cover" class="vbox"></div>
     </div>
   </div>
 
-  <!-- 區塊 2：紙張即時庫存明細表 -->
+  <!-- 區塊 2：紙張即時庫存查詢表 -->
   <div class="card">
     <div class="header">
       <h2>紙張即時庫存查詢</h2>
@@ -224,7 +218,7 @@
     <div class="period-bar">
       <div class="period-title" id="periodLabel">當期雙週檔期載入中...</div>
       <div class="period-controls">
-        <label for="periodSelect" style="font-size:0.86em;color:#334155;font-weight:600;">切換檔期：</label>
+        <label for="periodSelect" style="font-size:0.85em;color:#334155;font-weight:600;">切換檔期：</label>
         <select id="periodSelect" class="period-select" onchange="onPeriodChange()"></select>
       </div>
     </div>
@@ -259,7 +253,7 @@
             <td>上一檔餘料</td>
             <td>這次進紙</td>
             <td>進紙後可用</td>
-            <td>含已完工＋已開立工單</td>
+            <td>點張數可看工單明細</td>
             <td>負數＝預計不足（應補紙量）</td>
           </tr>
         </tfoot>
@@ -267,49 +261,9 @@
     </div>
 
     <div class="footer-hint">
-      說明：兩週一檔，點擊「本檔發印」數字可展開每筆工單明細（含單面 V / 雙面 W、交貨數+放數及紙張規格）。
+      說明：兩週一檔；點擊「本檔發印」張數可展開每筆工單明細（單面 V / 雙面 W、交貨數+放數及紙張規格）。
     </div>
   </div>
-
-  <!-- 區塊 3：插卡紙種（2K-銅西 / 2K-合成）通用試算（可展開） -->
-  <details class="other-calc">
-    <summary>插卡紙種（2K-銅西 / 2K-合成）台數叫紙試算（點擊展開）</summary>
-    <div class="calc-grid">
-      <div class="field">
-        <label for="calcItem">選擇紙張品項</label>
-        <select id="calcItem" onchange="onCalcItemChange()"></select>
-      </div>
-      <div class="field">
-        <label for="calcPlates">預計印製台數（版數）</label>
-        <input type="number" id="calcPlates" value="10" min="1" step="1" oninput="updateCalc()">
-      </div>
-      <div class="field">
-        <label for="calcNet">每台正數（張）</label>
-        <input type="number" id="calcNet" value="4770" min="0" step="10" oninput="updateCalc()">
-      </div>
-      <div class="field">
-        <label for="calcSpoilage">每台印刷放數（張）</label>
-        <input type="number" id="calcSpoilage" value="100" min="0" step="10" oninput="updateCalc()">
-      </div>
-    </div>
-    <div class="calc-result">
-      <div class="metric">
-        <span class="m-label">預計總需紙量（含放數）</span>
-        <span class="m-val" id="calcTotalNeed">-</span>
-        <span class="m-note" id="calcFormula">-</span>
-      </div>
-      <div class="metric">
-        <span class="m-label">基準可用餘料</span>
-        <span class="m-val" id="calcCurStock">-</span>
-        <span class="m-note" id="calcStockModeNote">依上方所選基準</span>
-      </div>
-      <div class="metric">
-        <span class="m-label">建議最少進紙量</span>
-        <span class="m-val need" id="calcSuggestIn">-</span>
-        <span class="m-note" id="calcSuggestNote">-</span>
-      </div>
-    </div>
-  </details>
 </div>
 
 <script>
@@ -323,11 +277,13 @@
     window.location.protocol === 'file:' ||
     /\.(github\.io|vercel\.app|pages\.dev|web\.app|firebaseapp\.com|netlify\.app)$/i.test(window.location.hostname)
   );
+  const BIND_ALLOWANCE = 50;
+
   let selectedPeriod = params.get('period') || '';
   let loadedItems = [];
   let cloudSnapshotCache = null;
-  let calcBaseMode = 'current'; // 'current' (尚未發印/下檔) 或 'opening' (以上檔餘料模擬發印前)
-  let lastManualSummary = null;
+  let calcBaseMode = 'current';
+  let lastPlanRows = [];
 
   async function sha256Bytes(str) {
     const buf = new TextEncoder().encode(str);
@@ -365,14 +321,6 @@
     return cloudSnapshotCache;
   }
 
-  const BIND_ALLOWANCE = 50;
-  const DEFAULT_PRESETS = {
-    '2K-銅西': { plates: 10, net: 4770, spoilage: 100 },
-    '2K-合成': { plates: 4, net: 4780, spoilage: 100 },
-    'G1-80P雪': { plates: 5, net: 4850, spoilage: 100 },
-    'G1K-300P銅西': { plates: 1, net: 1250, spoilage: 100 }
-  };
-
   function esc(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')
@@ -394,7 +342,6 @@
     return `${parts[1]}月${parts[2]}日`;
   }
 
-  // 前端再保底一次淨化備註，只顯示純紙張資訊（不含日期時間、人名與標籤前綴）
   function cleanRemarkDisplay(raw) {
     const str = String(raw || '');
     const isPlanned = str.includes('[預計料]') || str.includes('[已發印排印中]');
@@ -412,154 +359,172 @@
 
   function onPeriodChange() {
     selectedPeriod = document.getElementById('periodSelect').value;
-    loadStock();
+    loadStock(false);
   }
 
   function setManualPages(p) {
     document.getElementById('mPages').value = p;
-    calcManual();
+    recalcAll();
   }
 
   function setCalcBaseMode(mode) {
     calcBaseMode = mode;
-    document.getElementById('btnModeNext').classList.toggle('active', mode === 'current');
-    document.getElementById('btnModePreprint').classList.toggle('active', mode === 'opening');
-    updateBaseModeHint();
-    calcManual();
-    updateCalc();
-  }
-
-  function updateBaseModeHint() {
-    const el = document.getElementById('baseModeHint');
-    if (calcBaseMode === 'opening') {
-      el.innerText = '目前模式：以「上檔餘料」作為期初基準（模擬本檔尚未進紙、尚未發印前總共應準備多少紙）。';
-    } else {
-      const hasAnyUsage = loadedItems.some(it => Number(it.used_qty) > 0);
-      el.innerText = hasAnyUsage
-        ? '目前模式：以「目前結餘」推估下一檔發印所需備紙量（若本檔餘料為負，可用餘料以 0 起算並提醒補齊）。'
-        : '目前模式：本檔尚未發印，直接以「目前可用庫存（上檔餘料＋已進紙）」扣除預計發印需求算出本次應叫紙量。';
-    }
-  }
-
-  function getBaseStockForItem(item) {
-    if (!item) return 0;
-    return calcBaseMode === 'opening' ? Number(item.opening_qty) : Number(item.current_stock);
+    document.getElementById('btnModeCurrent').classList.toggle('active', mode === 'current');
+    document.getElementById('btnModeOpening').classList.toggle('active', mode === 'opening');
+    recalcAll();
   }
 
   function findItemByKey(keyword) {
     return loadedItems.find(x => String(x.paper_name || '').includes(keyword)) || null;
   }
 
-  function calcManual() {
-    const rawPages = Math.max(4, parseInt(document.getElementById('mPages').value, 10) || 0);
-    const copies = Math.max(1, parseInt(document.getElementById('mCopies').value, 10) || 0);
-    const spoilage = parseInt(document.getElementById('mSpoilage').value, 10) || 100;
-
-    // 1. 內頁（G1-80P雪）
-    const effPages = Math.ceil(rawPages / 4) * 4;
-    let fullSig = Math.floor(effPages / 16);
-    const rem = effPages % 16;
-    let halfSig = 0;
-    let quarterSig = 0;
-    if (rem === 4) quarterSig = 1;
-    else if (rem === 8) halfSig = 1;
-    else if (rem === 12) fullSig += 1;
-
-    const fullSheetsEach = copies + BIND_ALLOWANCE + spoilage;
-    const halfSheetsEach = Math.ceil(copies / 2) + BIND_ALLOWANCE + spoilage;
-    const quarterSheetsEach = Math.ceil(copies / 4) + BIND_ALLOWANCE + spoilage;
-
-    const innerNeed = fullSig * fullSheetsEach + halfSig * halfSheetsEach + quarterSig * quarterSheetsEach;
-    const totalInnerPlates = fullSig + halfSig + quarterSig;
-
-    const sigDescParts = [];
-    if (fullSig > 0) sigDescParts.push(`${fullSig} 全台(16頁×${fullSheetsEach.toLocaleString()}張)`);
-    if (halfSig > 0) sigDescParts.push(`${halfSig} 半台(8頁×${halfSheetsEach.toLocaleString()}張)`);
-    if (quarterSig > 0) sigDescParts.push(`${quarterSig} 零台(4頁×${quarterSheetsEach.toLocaleString()}張)`);
-
-    const innerItem = findItemByKey('80P雪');
-    const innerBase = getBaseStockForItem(innerItem);
-    const innerUsable = Math.max(0, innerBase);
-    const innerOrder = Math.max(0, innerNeed - innerUsable);
-    const innerOrderCeil = innerOrder > 0 ? Math.ceil(innerOrder / 100) * 100 : 0;
-
-    const innerBox = document.getElementById('innerBox');
-    const innerBadge = document.getElementById('innerBadge');
-    const innerMain = document.getElementById('innerMain');
-    const innerRows = document.getElementById('innerRows');
-
-    if (innerOrder > 0) {
-      innerBox.className = 'verdict-box need';
-      innerBadge.className = 'vb-badge need';
-      innerBadge.innerText = '需要叫紙';
-      innerMain.className = 'vb-main need';
-      innerMain.innerText = `建議叫紙 ${innerOrderCeil.toLocaleString()} 張`;
-    } else {
-      innerBox.className = 'verdict-box ok';
-      innerBadge.className = 'vb-badge ok';
-      innerBadge.innerText = '免叫紙（庫存足夠）';
-      innerMain.className = 'vb-main ok';
-      innerMain.innerText = `免叫紙（印完尚餘 ${(innerUsable - innerNeed).toLocaleString()} 張）`;
-    }
-
-    const baseLabel = calcBaseMode === 'opening' ? '上檔餘料基準' : '目前可用餘料';
-    const pageRoundNote = rawPages !== effPages ? `（自動進位 4 頁倍數 → ${effPages} 頁）` : '';
-    innerRows.innerHTML = `
-      <div>• 拼版拆台：共 <b>${totalInnerPlates} 台</b> ｜ ${sigDescParts.join(' ＋ ')}${pageRoundNote}</div>
-      <div>• 預計內頁總需紙量：<b>${innerNeed.toLocaleString()} 張</b>（含每台裝訂損 ${BIND_ALLOWANCE} ＋ 印刷放數 ${spoilage}）</div>
-      <div>• ${baseLabel}：<b>${innerBase.toLocaleString()} 張</b>${innerOrder > 0 ? ` ｜ 最少須補：<b>${innerOrder.toLocaleString()} 張</b>` : ''}</div>
-    `;
-
-    // 2. 封面（G1K-300P銅西）
-    const coverSpoilage = 100;
-    const coverNet = Math.ceil(copies / 4) + BIND_ALLOWANCE;
-    const coverNeed = coverNet + coverSpoilage;
-    const coverItem = findItemByKey('G1K-300P');
-    const coverBase = getBaseStockForItem(coverItem);
-    const coverUsable = Math.max(0, coverBase);
-    const coverOrder = Math.max(0, coverNeed - coverUsable);
-    const coverOrderCeil = coverOrder > 0 ? Math.ceil(coverOrder / 50) * 50 : 0;
-
-    const coverBox = document.getElementById('coverBox');
-    const coverBadge = document.getElementById('coverBadge');
-    const coverMain = document.getElementById('coverMain');
-    const coverRows = document.getElementById('coverRows');
-
-    if (coverOrder > 0) {
-      coverBox.className = 'verdict-box need';
-      coverBadge.className = 'vb-badge need';
-      coverBadge.innerText = '需要叫紙';
-      coverMain.className = 'vb-main need';
-      coverMain.innerText = `建議叫紙 ${coverOrderCeil.toLocaleString()} 張`;
-    } else {
-      coverBox.className = 'verdict-box ok';
-      coverBadge.className = 'vb-badge ok';
-      coverBadge.innerText = '免叫紙（庫存足夠）';
-      coverMain.className = 'vb-main ok';
-      coverMain.innerText = `免叫紙（印完尚餘 ${(coverUsable - coverNeed).toLocaleString()} 張）`;
-    }
-
-    coverRows.innerHTML = `
-      <div>• 拼版規格：固定 <b>1 台</b>（4 模/張，${copies.toLocaleString()} 本 ÷ 4 ＝ ${Math.ceil(copies / 4).toLocaleString()} 張）</div>
-      <div>• 預計封面總需紙量：<b>${coverNeed.toLocaleString()} 張</b>（${coverNet.toLocaleString()} ＋ 印刷放數 ${coverSpoilage}）</div>
-      <div>• ${baseLabel}：<b>${coverBase.toLocaleString()} 張</b>${coverOrder > 0 ? ` ｜ 最少須補：<b>${coverOrder.toLocaleString()} 張</b>` : ''}</div>
-    `;
-
-    lastManualSummary = {
-      rawPages, effPages, copies, spoilage, totalInnerPlates,
-      innerNeed, innerBase, innerOrder, innerOrderCeil,
-      coverNeed, coverBase, coverOrder, coverOrderCeil
-    };
+  function getBaseStock(keyword) {
+    const it = findItemByKey(keyword);
+    if (!it) return 0;
+    return calcBaseMode === 'opening' ? Number(it.opening_qty) : Number(it.current_stock);
   }
 
-  async function copyManualOrderPlan() {
-    if (!lastManualSummary) return;
-    const s = lastManualSummary;
+  function renderVerdictCard(elId, cfg) {
+    const el = document.getElementById(elId);
+    const usable = Math.max(0, cfg.baseStock);
+    const exactOrder = Math.max(0, cfg.need - usable);
+    const roundStep = cfg.roundStep || 100;
+    const suggestOrder = exactOrder > 0 ? Math.ceil(exactOrder / roundStep) * roundStep : 0;
+
+    let state = 'ok';
+    let pillText = '免叫紙';
+    let mainText = `免叫紙（餘 ${(usable - cfg.need).toLocaleString()}）`;
+    if (cfg.need <= 0) {
+      state = 'idle';
+      pillText = '本次不印';
+      mainText = '0 張';
+    } else if (exactOrder > 0) {
+      state = 'need';
+      pillText = '需要叫紙';
+      mainText = `叫紙 ${suggestOrder.toLocaleString()} 張`;
+    }
+
+    const baseLbl = calcBaseMode === 'opening' ? '上檔餘料' : '目前餘料';
+    el.className = `vbox ${state}`;
+    el.innerHTML = `
+      <div class="vb-head">
+        <div>
+          <div class="vb-name">${esc(cfg.name)}</div>
+          <div class="vb-cat">${esc(cfg.category)}</div>
+        </div>
+        <span class="vb-pill ${state}">${pillText}</span>
+      </div>
+      <div class="vb-num ${state}">${mainText}</div>
+      <div class="vb-meta">
+        <div>${cfg.detailLine}</div>
+        <div>預計需：<b>${cfg.need.toLocaleString()}</b> ｜ ${baseLbl}：<b>${cfg.baseStock.toLocaleString()}</b></div>
+        ${exactOrder > 0 ? `<div>最少須補：<b>${exactOrder.toLocaleString()} 張</b></div>` : ''}
+      </div>
+    `;
+
+    return { ...cfg, exactOrder, suggestOrder, state };
+  }
+
+  function recalcAll() {
+    const spoilage = parseInt(document.getElementById('globalSpoilage').value, 10) || 100;
+
+    // 1. 插卡：2K-銅西
+    const cPlates = Math.max(0, parseInt(document.getElementById('cCopperPlates').value, 10) || 0);
+    const cNet = Math.max(0, parseInt(document.getElementById('cCopperNet').value, 10) || 0);
+    const cNeed = cPlates > 0 ? cPlates * (cNet + spoilage) : 0;
+
+    // 2. 插卡：2K-合成
+    const sPlates = Math.max(0, parseInt(document.getElementById('cSynthPlates').value, 10) || 0);
+    const sNet = Math.max(0, parseInt(document.getElementById('cSynthNet').value, 10) || 0);
+    const sNeed = sPlates > 0 ? sPlates * (sNet + spoilage) : 0;
+
+    // 3. 說明書內頁：G1-80P雪
+    const rawPages = Math.max(0, parseInt(document.getElementById('mPages').value, 10) || 0);
+    const copies = Math.max(0, parseInt(document.getElementById('mCopies').value, 10) || 0);
+    let innerNeed = 0;
+    let innerDetail = '尚未輸入頁數/本數';
+    let coverNeed = 0;
+    let coverDetail = '尚未輸入本數';
+
+    if (rawPages > 0 && copies > 0) {
+      const effPages = Math.ceil(rawPages / 4) * 4;
+      let fullSig = Math.floor(effPages / 16);
+      const rem = effPages % 16;
+      let halfSig = 0;
+      let quarterSig = 0;
+      if (rem === 4) quarterSig = 1;
+      else if (rem === 8) halfSig = 1;
+      else if (rem === 12) fullSig += 1;
+
+      const fullEach = copies + BIND_ALLOWANCE + spoilage;
+      const halfEach = Math.ceil(copies / 2) + BIND_ALLOWANCE + spoilage;
+      const quarterEach = Math.ceil(copies / 4) + BIND_ALLOWANCE + spoilage;
+      innerNeed = fullSig * fullEach + halfSig * halfEach + quarterSig * quarterEach;
+
+      const parts = [];
+      if (fullSig) parts.push(`${fullSig}全台`);
+      if (halfSig) parts.push(`${halfSig}半台`);
+      if (quarterSig) parts.push(`${quarterSig}零台`);
+      innerDetail = `<b>${fullSig + halfSig + quarterSig}台</b>（${parts.join('+')}｜${rawPages}頁/${copies.toLocaleString()}本）`;
+
+      // 4. 說明書封面：G1K-300P銅西（固定4頁/4模，放數固定100）
+      const coverSpoilage = 100;
+      coverNeed = Math.ceil(copies / 4) + BIND_ALLOWANCE + coverSpoilage;
+      coverDetail = `<b>1台</b>（4模｜${Math.ceil(copies / 4).toLocaleString()}+${BIND_ALLOWANCE}+${coverSpoilage}）`;
+    }
+
+    const r1 = renderVerdictCard('vbox-copper', {
+      name: '2K-銅西',
+      category: '插卡',
+      need: cNeed,
+      baseStock: getBaseStock('2K-銅西'),
+      detailLine: cPlates > 0 ? `<b>${cPlates}台</b> × (${cNet.toLocaleString()}+${spoilage})` : '預計 0 台',
+      roundStep: 100
+    });
+
+    const r2 = renderVerdictCard('vbox-synth', {
+      name: '2K-合成',
+      category: '插卡',
+      need: sNeed,
+      baseStock: getBaseStock('2K-合成'),
+      detailLine: sPlates > 0 ? `<b>${sPlates}台</b> × (${sNet.toLocaleString()}+${spoilage})` : '預計 0 台',
+      roundStep: 100
+    });
+
+    const r3 = renderVerdictCard('vbox-snow', {
+      name: 'G1-80P雪',
+      category: '說明書內頁',
+      need: innerNeed,
+      baseStock: getBaseStock('80P雪'),
+      detailLine: innerDetail,
+      roundStep: 100
+    });
+
+    const r4 = renderVerdictCard('vbox-cover', {
+      name: 'G1K-300P銅西',
+      category: '說明書封面',
+      need: coverNeed,
+      baseStock: getBaseStock('G1K-300P'),
+      detailLine: coverDetail,
+      roundStep: 50
+    });
+
+    lastPlanRows = [r1, r2, r3, r4];
+  }
+
+  async function copyFullOrderPlan() {
+    if (!lastPlanRows.length) return;
+    const rawPages = document.getElementById('mPages').value;
+    const copies = Number(document.getElementById('mCopies').value || 0).toLocaleString();
     const lines = [
-      `【操作說明書（聯絡書）叫紙推估明細】`,
-      `規格：A4 雙面彩印｜內頁 ${s.rawPages} 頁（${s.totalInnerPlates} 台）｜印製 ${s.copies.toLocaleString()} 本`,
-      `1. 內頁 G1-80P雪：預計需 ${s.innerNeed.toLocaleString()} 張，基準餘料 ${s.innerBase.toLocaleString()} 張 → ${s.innerOrder > 0 ? `需叫紙 ${s.innerOrderCeil.toLocaleString()} 張（最少 ${s.innerOrder.toLocaleString()} 張）` : '免叫紙（足夠）'}`,
-      `2. 封面 G1K-300P銅西：預計需 ${s.coverNeed.toLocaleString()} 張，基準餘料 ${s.coverBase.toLocaleString()} 張 → ${s.coverOrder > 0 ? `需叫紙 ${s.coverOrderCeil.toLocaleString()} 張（最少 ${s.coverOrder.toLocaleString()} 張）` : '免叫紙（足夠）'}`
+      `【本檔發印前叫紙推估清單（插卡＋說明書 ${rawPages}頁/${copies}本）】`,
+      ...lastPlanRows.map(r => {
+        if (r.need <= 0) return `• ${r.name}（${r.category}）：本次不印（餘 ${r.baseStock.toLocaleString()} 張）`;
+        const action = r.exactOrder > 0
+          ? `需叫紙 ${r.suggestOrder.toLocaleString()} 張（最少補 ${r.exactOrder.toLocaleString()} 張）`
+          : `免叫紙（餘料足夠）`;
+        return `• ${r.name}（${r.category}）：預計需 ${r.need.toLocaleString()} 張，餘料 ${r.baseStock.toLocaleString()} 張 → ${action}`;
+      })
     ];
     const text = lines.join('\n');
     try {
@@ -568,7 +533,7 @@
       msg.innerText = '已複製！';
       setTimeout(() => { msg.innerText = ''; }, 3000);
     } catch {
-      window.prompt('請複製以下叫紙推估內容：', text);
+      window.prompt('請複製以下叫紙清單：', text);
     }
   }
 
@@ -581,12 +546,12 @@
       banner.className = 'alert-banner';
       banner.style.display = 'block';
       banner.innerHTML = `
-        <h3>⚠️ 紙張不足預警（已計入開立工單預計料，請儘速確認補紙）</h3>
+        <h3>⚠️ 紙張不足預警（已計入開立工單預計料）</h3>
         <ul class="alert-list">
           ${shortages.map(it => {
             const lack = Math.abs(Number(it.current_stock));
             const noInHint = !it.inbound_qty ? '（本檔尚未登錄進紙）' : '';
-            return `<li><strong>${esc(it.paper_name)}</strong>：預計不足 <strong>${lack.toLocaleString()} 張</strong>（可用 ${Number(it.after_inbound_qty).toLocaleString()} 張，本檔需用 ${Number(it.used_qty).toLocaleString()} 張）${noInHint}</li>`;
+            return `<li><strong>${esc(it.paper_name)}</strong>：預計不足 <strong>${lack.toLocaleString()} 張</strong>（可用 ${Number(it.after_inbound_qty).toLocaleString()}，需用 ${Number(it.used_qty).toLocaleString()}）${noInHint}</li>`;
           }).join('')}
         </ul>
       `;
@@ -594,76 +559,15 @@
       banner.className = 'alert-banner warn';
       banner.style.display = 'block';
       banner.innerHTML = `
-        <h3>⚡ 低庫存提醒（建議下檔提早備紙）</h3>
+        <h3>⚡ 低庫存提醒</h3>
         <ul class="alert-list">
-          ${lowOnly.map(it => `<li><strong>${esc(it.paper_name)}</strong>：目前餘料 ${Number(it.current_stock).toLocaleString()} 張（低於警戒值 ${Number(it.low_stock_alert).toLocaleString()} 張）</li>`).join('')}
+          ${lowOnly.map(it => `<li><strong>${esc(it.paper_name)}</strong>：目前餘料 ${Number(it.current_stock).toLocaleString()} 張</li>`).join('')}
         </ul>
       `;
     } else {
       banner.className = 'alert-banner ok';
       banner.style.display = 'block';
-      banner.innerHTML = `<h3>✅ 本檔各品項紙張庫存皆充足，無缺紙風險。</h3>`;
-    }
-  }
-
-  function populateCalculator(items) {
-    const sel = document.getElementById('calcItem');
-    const prev = sel.value;
-    sel.innerHTML = items.map(it =>
-      `<option value="${it.id}" ${String(prev) === String(it.id) ? 'selected' : ''}>${esc(it.paper_name)}（餘 ${Number(it.current_stock).toLocaleString()} 張）</option>`
-    ).join('');
-    updateBaseModeHint();
-    if (!prev && items.length > 0) {
-      onCalcItemChange();
-    } else {
-      updateCalc();
-    }
-    calcManual();
-  }
-
-  function onCalcItemChange() {
-    const id = document.getElementById('calcItem').value;
-    const item = loadedItems.find(i => String(i.id) === String(id));
-    if (item && DEFAULT_PRESETS[item.paper_name]) {
-      const p = DEFAULT_PRESETS[item.paper_name];
-      document.getElementById('calcPlates').value = p.plates;
-      document.getElementById('calcNet').value = p.net;
-      document.getElementById('calcSpoilage').value = p.spoilage;
-    }
-    updateCalc();
-  }
-
-  function updateCalc() {
-    const id = document.getElementById('calcItem').value;
-    const item = loadedItems.find(i => String(i.id) === String(id));
-    const plates = Math.max(0, parseInt(document.getElementById('calcPlates').value, 10) || 0);
-    const net = Math.max(0, parseInt(document.getElementById('calcNet').value, 10) || 0);
-    const spoilage = Math.max(0, parseInt(document.getElementById('calcSpoilage').value, 10) || 0);
-
-    const perPlate = net + spoilage;
-    const totalNeed = plates * perPlate;
-    const baseStock = getBaseStockForItem(item);
-    const effectiveStock = Math.max(0, baseStock);
-    const shortage = Math.max(0, totalNeed - effectiveStock);
-    const roundedSuggest = shortage > 0 ? Math.ceil(shortage / 100) * 100 : 0;
-
-    document.getElementById('calcTotalNeed').innerText = `${totalNeed.toLocaleString()} 張`;
-    document.getElementById('calcFormula').innerText = `${plates} 台 × (${net.toLocaleString()} 正數 + ${spoilage.toLocaleString()} 放數)`;
-    document.getElementById('calcCurStock').innerText = `${baseStock.toLocaleString()} 張`;
-    document.getElementById('calcStockModeNote').innerText = calcBaseMode === 'opening' ? '依「上檔餘料」基準' : '依「目前結餘」基準';
-
-    const sugEl = document.getElementById('calcSuggestIn');
-    const noteEl = document.getElementById('calcSuggestNote');
-    if (shortage > 0) {
-      sugEl.className = 'm-val need';
-      sugEl.innerText = `${shortage.toLocaleString()} 張`;
-      noteEl.innerText = roundedSuggest !== shortage
-        ? `建議叫紙 ${roundedSuggest.toLocaleString()} 張（進位至百張）`
-        : '精準補齊預計總需求（含放數）';
-    } else {
-      sugEl.className = 'm-val good';
-      sugEl.innerText = '0 張（足夠）';
-      noteEl.innerText = `預計印完後尚餘 ${(effectiveStock - totalNeed).toLocaleString()} 張`;
+      banner.innerHTML = `<h3>✅ 本檔各品項紙張庫存皆充足。</h3>`;
     }
   }
 
@@ -688,9 +592,7 @@
         const qs = selectedPeriod ? `?period=${encodeURIComponent(selectedPeriod)}` : '';
         const res = await fetch(`${API_BASE}/api/client-paper/${encodeURIComponent(token)}${qs}`, { cache: 'no-store' });
         data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || `查詢失敗 (${res.status})`);
-        }
+        if (!res.ok) throw new Error(data.error || `查詢失敗 (${res.status})`);
       }
 
       const modeTag = IS_STATIC_CLOUD_HOST ? '☁️ 雲端即時同步｜更新：' : '最後更新：';
@@ -722,7 +624,7 @@
 
       loadedItems = data.items || [];
       renderShortageBanner(loadedItems);
-      populateCalculator(loadedItems);
+      recalcAll();
 
       const tbody = document.getElementById('stockTableBody');
       tbody.innerHTML = '';
@@ -790,7 +692,8 @@
     row.style.display = row.style.display === 'table-row' ? 'none' : 'table-row';
   }
 
-  loadStock();
+  recalcAll();
+  loadStock(false);
 </script>
 </body>
 </html>
