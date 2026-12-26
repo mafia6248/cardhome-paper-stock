@@ -91,6 +91,9 @@
   .ord-status.CONFIRMED { background: #fef3c7; color: #b45309; }
   .ord-status.RECEIVED { background: #dcfce7; color: #15803d; }
   .ord-status.CANCELLED { background: #e2e8f0; color: #64748b; }
+  .ord-actions { display: flex; align-items: center; gap: 6px; }
+  .btn-cancel-ord { border: 1px solid #fca5a5; background: #fff; color: #dc2626; border-radius: 6px; padding: 3px 9px; font-size: 0.8em; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-cancel-ord:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
 
   /* 下方：即時庫存查詢表 */
   .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
@@ -668,11 +671,13 @@
       const mine = [];
 
       for (const doc of docs) {
+        const docId = String(doc.name || '').split('/').pop();
         const f = doc.fields || {};
         if (f.tokenHash?.stringValue !== tokenHash) continue;
         try {
           const parsed = await decryptCloudPayload(f.payload?.stringValue || '', token);
           mine.push({
+            docId,
             status: f.status?.stringValue || 'CONFIRMED',
             createdAt: f.createdAt?.stringValue || parsed.created_at || '',
             expectedDate: f.expectedDate?.stringValue || parsed.expected_date || '',
@@ -699,6 +704,9 @@
       listEl.innerHTML = mine.slice(0, 6).map(o => {
         const itemsTxt = o.items.map(it => `<b>${esc(it.paper_name)}</b> ${Number(it.qty).toLocaleString()}張`).join(' ｜ ');
         const dt = o.createdAt ? new Date(o.createdAt).toLocaleString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+        const cancelBtn = o.status === 'CONFIRMED'
+          ? `<button type="button" class="btn-cancel-ord" onclick="cancelClientOrder('${esc(o.docId)}')">取消叫紙</button>`
+          : '';
         return `
           <div class="order-item-row">
             <div>
@@ -707,11 +715,31 @@
               ${o.expectedDate ? `<span style="color:#475569;margin-left:8px;">(預計到廠 ${esc(o.expectedDate)})</span>` : ''}
               ${o.contactNote ? `<span style="color:#64748b;margin-left:6px;">｜${esc(o.contactNote)}</span>` : ''}
             </div>
-            <span class="ord-status ${esc(o.status)}">${statusTextMap[o.status] || o.status}</span>
+            <div class="ord-actions">
+              <span class="ord-status ${esc(o.status)}">${statusTextMap[o.status] || o.status}</span>
+              ${cancelBtn}
+            </div>
           </div>
         `;
       }).join('');
     } catch {}
+  }
+
+  async function cancelClientOrder(docId) {
+    if (!confirm('確定要取消這筆叫紙確認通知嗎？')) return;
+    try {
+      const url = `https://firestore.googleapis.com/v1/projects/${CLOUD_PROJECT}/databases/(default)/documents/client_paper_orders/${encodeURIComponent(docId)}?updateMask.fieldPaths=status&key=${CLOUD_API_KEY}`;
+      const res = await fetch(url, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { status: { stringValue: 'CANCELLED' } } })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      showConfirmToast('已取消該筆叫紙確認通知。');
+      await loadClientOrders();
+    } catch (err) {
+      showConfirmToast('取消叫紙失敗：' + err.message, true);
+    }
   }
 
   async function copyFullOrderPlan() {
