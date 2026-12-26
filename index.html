@@ -66,17 +66,25 @@
   .vb-num.idle { color: #64748b; }
   .vb-meta { font-size: 0.79em; color: #475569; line-height: 1.55; border-top: 1px dashed #cbd5e1; padding-top: 6px; }
   .vb-meta b { color: #0f172a; }
-  .vb-confirm-row { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(148,163,184,0.35); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .vb-confirm-row label { font-size: 0.78em; font-weight: 700; color: #334155; white-space: nowrap; }
-  .vb-confirm-row input { width: 105px; padding: 4px 7px; border: 1.5px solid #94a3b8; border-radius: 6px; font-size: 0.92em; font-weight: 800; text-align: right; font-family: inherit; background: #fff; color: #0f172a; }
+  .vb-pending-tag { display: inline-block; background: #fef3c7; color: #92400e; font-size: 0.76em; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-top: 3px; }
+  .vb-confirm-box { margin-top: 6px; padding-top: 7px; border-top: 1px solid rgba(148,163,184,0.35); display: flex; flex-direction: column; gap: 5px; }
+  .vb-confirm-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .vb-confirm-row label { font-size: 0.76em; font-weight: 700; color: #334155; white-space: nowrap; }
+  .vb-confirm-row input { width: 118px; padding: 4px 7px; border: 1.5px solid #94a3b8; border-radius: 6px; font-size: 0.88em; font-weight: 700; font-family: inherit; background: #fff; color: #0f172a; }
+  .vb-confirm-row input[type="number"] { text-align: right; font-weight: 800; }
   .vb-confirm-row input:focus { outline: none; border-color: #2563eb; }
+  .btn-single-order { margin-top: 2px; width: 100%; border: 1px solid #059669; background: #fff; color: #047857; border-radius: 6px; padding: 4px 8px; font-size: 0.78em; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .btn-single-order:hover { background: #059669; color: #fff; }
 
   /* 叫紙確認送出列 */
   .confirm-bar { margin-top: 12px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; justify-content: space-between; }
   .confirm-fields { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; flex: 1; }
-  .confirm-fields .field { min-width: 155px; }
-  .confirm-fields .field.grow { flex: 1; min-width: 200px; }
-  .btn-confirm-order { background: #059669; color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-size: 0.95em; font-weight: 800; cursor: pointer; font-family: inherit; white-space: nowrap; box-shadow: 0 2px 6px rgba(5,150,105,0.25); }
+  .confirm-fields .field { min-width: 145px; }
+  .confirm-fields .field.grow { flex: 1; min-width: 190px; }
+  .confirm-btns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn-clear-qty { background: #fff; color: #475569; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; font-size: 0.86em; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-clear-qty:hover { background: #f1f5f9; color: #0f172a; }
+  .btn-confirm-order { background: #059669; color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-size: 0.94em; font-weight: 800; cursor: pointer; font-family: inherit; white-space: nowrap; box-shadow: 0 2px 6px rgba(5,150,105,0.25); }
   .btn-confirm-order:hover { background: #047857; }
   .btn-confirm-order:disabled { opacity: 0.6; cursor: not-allowed; }
   .confirm-toast { margin-top: 8px; padding: 9px 12px; border-radius: 7px; font-size: 0.88em; font-weight: 600; display: none; }
@@ -85,8 +93,10 @@
 
   /* 近期已確認叫紙紀錄 */
   .orders-history { margin-top: 12px; border-top: 1px solid #e2e8f0; padding-top: 10px; }
-  .orders-history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.86em; font-weight: 700; color: #334155; }
-  .order-item-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 7px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; margin-bottom: 6px; font-size: 0.84em; }
+  .orders-history-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; font-size: 0.86em; font-weight: 700; color: #334155; }
+  .order-item-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 11px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 6px; font-size: 0.84em; }
+  .vendor-badge { display: inline-block; background: #e0e7ff; color: #3730a3; font-weight: 800; padding: 2px 8px; border-radius: 6px; margin-right: 6px; font-size: 0.9em; }
+  .batch-badge { display: inline-block; background: #f1f5f9; color: #334155; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-right: 5px; font-size: 0.85em; border: 1px solid #cbd5e1; }
   .ord-status { padding: 2px 8px; border-radius: 999px; font-size: 0.8em; font-weight: 800; }
   .ord-status.CONFIRMED { background: #fef3c7; color: #b45309; }
   .ord-status.RECEIVED { background: #dcfce7; color: #15803d; }
@@ -224,7 +234,8 @@
       </div>
     </div>
 
-    <!-- 4 品項叫紙結論（插卡 2 種 + 說明書 2 種） -->
+    <!-- 4 品項叫紙結論（支援分批＋分紙行指定） -->
+    <datalist id="vendorPresets"></datalist>
     <div class="verdict-grid">
       <div id="vbox-copper" class="vbox"></div>
       <div id="vbox-synth" class="vbox"></div>
@@ -232,26 +243,33 @@
       <div id="vbox-cover" class="vbox"></div>
     </div>
 
-    <!-- 叫紙確認送出列（客戶確認後即時同步至印廠管理後台） -->
+    <!-- 叫紙確認送出列（不同紙行或到廠日會自動拆單；同紙種亦可分多批送出，系統自動累計已叫待到廠量） -->
     <div class="confirm-bar">
       <div class="confirm-fields">
         <div class="field">
-          <label for="orderExpectedDate">預計到廠進紙日</label>
+          <label for="orderDefaultVendor">預設紙行（未個別填時套用）</label>
+          <input type="text" id="orderDefaultVendor" list="vendorPresets" placeholder="例如：永豐餘 / 正隆 / 紙行A">
+        </div>
+        <div class="field">
+          <label for="orderExpectedDate">預設預計到廠日</label>
           <input type="date" id="orderExpectedDate">
         </div>
         <div class="field grow">
-          <label for="orderContactNote">叫紙備註（紙商／交期／聯絡人，選填）</label>
-          <input type="text" id="orderContactNote" placeholder="例如：已向紙商下單，預計週一下午送達">
+          <label for="orderContactNote">批次備註（交期／送貨時段，選填）</label>
+          <input type="text" id="orderContactNote" placeholder="例如：第一批先送，下午 2 點前到廠">
         </div>
       </div>
-      <button type="button" id="btnConfirmOrder" class="btn-confirm-order" onclick="submitOrderConfirmation()">✅ 確認叫紙並通知印廠</button>
+      <div class="confirm-btns">
+        <button type="button" class="btn-clear-qty" onclick="clearAllOrderQtys()" title="將四張卡片的「本批實叫」歸零，方便只單獨叫其中一種紙">全部歸零</button>
+        <button type="button" id="btnConfirmOrder" class="btn-confirm-order" onclick="submitOrderConfirmation()">✅ 確認此批叫紙（自動依紙行拆單）</button>
+      </div>
     </div>
     <div id="confirmToast" class="confirm-toast"></div>
 
-    <!-- 近期已確認叫紙紀錄 -->
+    <!-- 近期已確認叫紙紀錄（依紙行與批次獨立追蹤） -->
     <div id="clientOrdersWrap" class="orders-history" style="display:none;">
       <div class="orders-history-head">
-        <span>📋 近期已確認叫紙紀錄（即時同步印廠點收狀態）</span>
+        <span>📋 已確認叫紙紀錄（分批／分紙行獨立追蹤，未到廠前皆可單筆取消）</span>
         <button type="button" class="chip" onclick="loadClientOrders()">刷新狀態</button>
       </div>
       <div id="clientOrdersList"></div>
@@ -337,6 +355,52 @@
   let cloudSnapshotCache = null;
   let calcBaseMode = 'current';
   let lastPlanRows = [];
+  let pendingOrderQtyByPaper = {}; // 累計目前「已確認叫紙・待到廠點收」的各品項張數（分批扣抵用！）
+  let clientOrdersListCache = [];
+
+  function loadSavedVendors() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('paper_stock_vendors_v1') || '[]');
+      const base = ['永豐餘', '正隆紙業', '中華紙漿', '榮成紙業'];
+      const merged = Array.from(new Set([...saved, ...base])).filter(Boolean);
+      const dl = document.getElementById('vendorPresets');
+      if (dl) dl.innerHTML = merged.map(v => `<option value="${esc(v)}">`).join('');
+    } catch {}
+  }
+
+  function rememberVendor(v) {
+    const clean = String(v || '').trim();
+    if (!clean || clean === '未指定紙行') return;
+    try {
+      const saved = JSON.parse(localStorage.getItem('paper_stock_vendors_v1') || '[]');
+      const next = [clean, ...saved.filter(x => x !== clean)].slice(0, 12);
+      localStorage.setItem('paper_stock_vendors_v1', JSON.stringify(next));
+      loadSavedVendors();
+    } catch {}
+  }
+
+  function getSavedPaperVendor(paperKey) {
+    try {
+      const map = JSON.parse(localStorage.getItem('paper_stock_vendor_map_v1') || '{}');
+      return map[paperKey] || '';
+    } catch { return ''; }
+  }
+
+  function savePaperVendor(paperKey, val) {
+    try {
+      const map = JSON.parse(localStorage.getItem('paper_stock_vendor_map_v1') || '{}');
+      map[paperKey] = String(val || '').trim();
+      localStorage.setItem('paper_stock_vendor_map_v1', JSON.stringify(map));
+    } catch {}
+  }
+
+  function clearAllOrderQtys() {
+    for (const r of lastPlanRows) {
+      const inp = document.getElementById(`ordqty-${r.key}`);
+      if (inp) inp.value = 0;
+    }
+    showConfirmToast('已將四項紙張「本批實叫」歸零，您可單獨填入欲先叫的紙種張數。');
+  }
 
   async function sha256Bytes(str) {
     const buf = new TextEncoder().encode(str);
@@ -453,22 +517,32 @@
 
   function renderVerdictCard(elId, cfg) {
     const el = document.getElementById(elId);
+    // 保留使用者已填寫的紙行與到廠日（避免重新計算時清空）
+    const prevVendor = document.getElementById(`ordvnd-${cfg.key}`)?.value ?? getSavedPaperVendor(cfg.key);
+    const prevDate = document.getElementById(`orddt-${cfg.key}`)?.value ?? '';
+
     const usable = Math.max(0, cfg.baseStock);
-    const exactOrder = Math.max(0, cfg.need - usable);
+    const pendingInTransit = Number(pendingOrderQtyByPaper[cfg.name] || 0);
+    const totalExactNeedAfterStock = Math.max(0, cfg.need - usable);
+    const remainingToOrder = Math.max(0, totalExactNeedAfterStock - pendingInTransit);
     const roundStep = cfg.roundStep || 100;
-    const suggestOrder = exactOrder > 0 ? Math.ceil(exactOrder / roundStep) * roundStep : 0;
+    const suggestOrder = remainingToOrder > 0 ? Math.ceil(remainingToOrder / roundStep) * roundStep : 0;
 
     let state = 'ok';
     let pillText = '免叫紙';
-    let mainText = `免叫紙（餘 ${(usable - cfg.need).toLocaleString()}）`;
+    let mainText = `免叫紙（餘 ${(usable + pendingInTransit - cfg.need).toLocaleString()}）`;
     if (cfg.need <= 0) {
       state = 'idle';
       pillText = '本次不印';
       mainText = '0 張';
-    } else if (exactOrder > 0) {
+    } else if (remainingToOrder > 0) {
       state = 'need';
-      pillText = '需要叫紙';
-      mainText = `叫紙 ${suggestOrder.toLocaleString()} 張`;
+      pillText = pendingInTransit > 0 ? '尚須補叫' : '需要叫紙';
+      mainText = `尚須叫 ${suggestOrder.toLocaleString()} 張`;
+    } else if (pendingInTransit > 0) {
+      state = 'ok';
+      pillText = '已叫足(待到廠)';
+      mainText = `已叫 ${pendingInTransit.toLocaleString()} 張`;
     }
 
     const baseLbl = calcBaseMode === 'opening' ? '上檔餘料' : '目前餘料';
@@ -485,15 +559,27 @@
       <div class="vb-meta">
         <div>${cfg.detailLine}</div>
         <div>預計需：<b>${cfg.need.toLocaleString()}</b> ｜ ${baseLbl}：<b>${cfg.baseStock.toLocaleString()}</b></div>
-        ${exactOrder > 0 ? `<div>最少須補：<b>${exactOrder.toLocaleString()} 張</b></div>` : ''}
+        ${pendingInTransit > 0 ? `<div class="vb-pending-tag">🚚 已叫待到廠：${pendingInTransit.toLocaleString()} 張</div>` : ''}
+        ${remainingToOrder > 0 ? `<div>尚缺淨額：<b>${remainingToOrder.toLocaleString()} 張</b></div>` : ''}
       </div>
-      <div class="vb-confirm-row">
-        <label for="ordqty-${cfg.key}">本次實叫(張)</label>
-        <input type="number" id="ordqty-${cfg.key}" value="${suggestOrder}" min="0" step="50">
+      <div class="vb-confirm-box">
+        <div class="vb-confirm-row">
+          <label for="ordqty-${cfg.key}">本批實叫(張)</label>
+          <input type="number" id="ordqty-${cfg.key}" value="${suggestOrder}" min="0" step="50">
+        </div>
+        <div class="vb-confirm-row">
+          <label for="ordvnd-${cfg.key}">指定紙行</label>
+          <input type="text" id="ordvnd-${cfg.key}" list="vendorPresets" value="${esc(prevVendor)}" placeholder="可個別填紙行" oninput="savePaperVendor('${cfg.key}', this.value)">
+        </div>
+        <div class="vb-confirm-row">
+          <label for="orddt-${cfg.key}">到廠日(選填)</label>
+          <input type="date" id="orddt-${cfg.key}" value="${esc(prevDate)}" title="留空則套用下方預設到廠日">
+        </div>
+        <button type="button" class="btn-single-order" onclick="submitSinglePaperOrder('${cfg.key}')">單獨送出此項叫紙</button>
       </div>
     `;
 
-    return { ...cfg, exactOrder, suggestOrder, state };
+    return { ...cfg, pendingInTransit, exactOrder: remainingToOrder, suggestOrder, state };
   }
 
   function recalcAll() {
@@ -593,23 +679,65 @@
     el.innerText = msg;
   }
 
-  async function submitOrderConfirmation() {
+  async function submitSinglePaperOrder(paperKey) {
+    const target = lastPlanRows.find(r => r.key === paperKey);
+    if (!target) return;
+    await submitOrderConfirmation([paperKey]);
+  }
+
+  async function submitOrderConfirmation(onlyKeys = null) {
     const btn = document.getElementById('btnConfirmOrder');
-    const expectedDate = document.getElementById('orderExpectedDate').value;
+    const defaultDate = document.getElementById('orderExpectedDate').value;
+    const defaultVendor = (document.getElementById('orderDefaultVendor').value || '').trim();
     const contactNote = document.getElementById('orderContactNote').value.trim();
 
-    const orderItems = lastPlanRows.map(r => {
+    const targetRows = onlyKeys
+      ? lastPlanRows.filter(r => onlyKeys.includes(r.key))
+      : lastPlanRows;
+
+    const rawEntries = targetRows.map(r => {
       const qty = Math.max(0, parseInt(document.getElementById(`ordqty-${r.key}`)?.value, 10) || 0);
-      return { paper_name: r.name, category: r.category, qty, need_qty: r.need, base_stock: r.baseStock };
+      const itemVendor = (document.getElementById(`ordvnd-${r.key}`)?.value || '').trim() || defaultVendor || '未指定紙行';
+      const itemDate = (document.getElementById(`orddt-${r.key}`)?.value || '').trim() || defaultDate || '';
+      return {
+        paper_name: r.name,
+        category: r.category,
+        qty,
+        need_qty: r.need,
+        base_stock: r.baseStock,
+        vendor: itemVendor,
+        expected_date: itemDate
+      };
     }).filter(it => it.qty > 0);
 
-    if (orderItems.length === 0) {
-      showConfirmToast('目前 4 項紙張的「本次實叫張數」皆為 0，無須送出叫紙確認。', true);
+    if (rawEntries.length === 0) {
+      showConfirmToast('選取品項的「本批實叫張數」皆為 0，請輸入要叫的張數後再送出。', true);
       return;
     }
 
-    const summaryLines = orderItems.map(it => `• ${it.paper_name}：${it.qty.toLocaleString()} 張`).join('\n');
-    if (!confirm(`確認送出以下叫紙通知給印廠？\n\n${summaryLines}\n預計到廠日：${expectedDate || '未指定'}\n備註：${contactNote || '無'}`)) {
+    // 依「紙行 ＋ 預計到廠日」自動拆單，方便分紙行、分批追蹤與入庫
+    const groupMap = new Map();
+    for (const entry of rawEntries) {
+      const gKey = `${entry.vendor}__${entry.expected_date}`;
+      if (!groupMap.has(gKey)) {
+        groupMap.set(gKey, { vendor: entry.vendor, expected_date: entry.expected_date, items: [] });
+      }
+      groupMap.get(gKey).items.push({
+        paper_name: entry.paper_name,
+        category: entry.category,
+        qty: entry.qty,
+        need_qty: entry.need_qty,
+        base_stock: entry.base_stock
+      });
+    }
+    const groups = Array.from(groupMap.values());
+
+    const confirmText = groups.map((g, idx) => {
+      const itemsStr = g.items.map(it => `  • ${it.paper_name}：${it.qty.toLocaleString()} 張`).join('\n');
+      return `【單 ${idx + 1}｜紙行：${g.vendor}｜到廠：${g.expected_date || '未指定'}】\n${itemsStr}`;
+    }).join('\n\n');
+
+    if (!confirm(`確認送出以下 ${groups.length} 張叫紙通知給印廠？\n\n${confirmText}\n\n備註：${contactNote || '無'}`)) {
       return;
     }
 
@@ -617,58 +745,72 @@
     btn.innerText = '送出中...';
     try {
       const tokenHash = await getCloudDocId(token);
-      const nowIso = new Date().toISOString();
-      const docId = `ord_${tokenHash.slice(0, 8)}_${Date.now()}`;
       const rawPages = document.getElementById('mPages').value || '0';
       const copies = document.getElementById('mCopies').value || '0';
       const cPlates = document.getElementById('cCopperPlates').value || '0';
       const sPlates = document.getElementById('cSynthPlates').value || '0';
+      const existingActiveCount = clientOrdersListCache.filter(o => o.status !== 'CANCELLED').length;
 
-      const payloadObj = {
-        created_at: nowIso,
-        expected_date: expectedDate,
-        contact_note: contactNote,
-        summary_spec: `插卡(銅西${cPlates}台/合成${sPlates}台)｜說明書(${rawPages}頁/${Number(copies).toLocaleString()}本)`,
-        items: orderItems
-      };
-      const encrypted = await encryptCloudPayload(payloadObj, token);
-      const url = `https://firestore.googleapis.com/v1/projects/${CLOUD_PROJECT}/databases/(default)/documents/client_paper_orders/${docId}?key=${CLOUD_API_KEY}`;
+      let sentCount = 0;
+      for (let gIdx = 0; gIdx < groups.length; gIdx++) {
+        const g = groups[gIdx];
+        rememberVendor(g.vendor);
+        const nowIso = new Date(Date.now() + gIdx * 5).toISOString();
+        const docId = `ord_${tokenHash.slice(0, 8)}_${Date.now()}_${gIdx}`;
+        const batchLabel = `第${existingActiveCount + gIdx + 1}批`;
 
-      const res = await fetch(url, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fields: {
-            tokenHash: { stringValue: tokenHash },
-            status: { stringValue: 'CONFIRMED' },
-            createdAt: { stringValue: nowIso },
-            expectedDate: { stringValue: expectedDate || '' },
-            payload: { stringValue: encrypted }
-          }
-        })
-      });
-      if (!res.ok) throw new Error(`雲端寫入失敗 (HTTP ${res.status})`);
+        const payloadObj = {
+          created_at: nowIso,
+          vendor_name: g.vendor,
+          batch_label: batchLabel,
+          expected_date: g.expected_date,
+          contact_note: contactNote,
+          summary_spec: `插卡(銅西${cPlates}台/合成${sPlates}台)｜說明書(${rawPages}頁/${Number(copies).toLocaleString()}本)`,
+          items: g.items
+        };
+        const encrypted = await encryptCloudPayload(payloadObj, token);
+        const url = `https://firestore.googleapis.com/v1/projects/${CLOUD_PROJECT}/databases/(default)/documents/client_paper_orders/${docId}?key=${CLOUD_API_KEY}`;
+
+        const res = await fetch(url, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fields: {
+              tokenHash: { stringValue: tokenHash },
+              status: { stringValue: 'CONFIRMED' },
+              createdAt: { stringValue: nowIso },
+              expectedDate: { stringValue: g.expected_date || '' },
+              vendorName: { stringValue: g.vendor },
+              batchLabel: { stringValue: batchLabel },
+              payload: { stringValue: encrypted }
+            }
+          })
+        });
+        if (!res.ok) throw new Error(`雲端寫入失敗 (HTTP ${res.status})`);
+        sentCount++;
+      }
 
       document.getElementById('orderContactNote').value = '';
-      showConfirmToast(`✅ 已成功送出叫紙確認（共 ${orderItems.length} 項紙張），印廠後台已同步收到通知，到廠點收後將自動入庫！`);
+      showConfirmToast(`✅ 已成功送出 ${sentCount} 張叫紙單（已自動依紙行／到廠日分批），卡片已即時更新剩餘尚須補叫量！`);
       await loadClientOrders();
     } catch (err) {
       showConfirmToast('送出叫紙確認失敗：' + err.message, true);
     } finally {
       btn.disabled = false;
-      btn.innerText = '✅ 確認叫紙並通知印廠';
+      btn.innerText = '✅ 確認此批叫紙（自動依紙行拆單）';
     }
   }
 
   async function loadClientOrders() {
     try {
       const tokenHash = await getCloudDocId(token);
-      const url = `https://firestore.googleapis.com/v1/projects/${CLOUD_PROJECT}/databases/(default)/documents/client_paper_orders?pageSize=50&key=${CLOUD_API_KEY}`;
+      const url = `https://firestore.googleapis.com/v1/projects/${CLOUD_PROJECT}/databases/(default)/documents/client_paper_orders?pageSize=80&key=${CLOUD_API_KEY}`;
       const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json();
       const docs = data.documents || [];
       const mine = [];
+      const pendingSum = {};
 
       for (const doc of docs) {
         const docId = String(doc.name || '').split('/').pop();
@@ -676,17 +818,31 @@
         if (f.tokenHash?.stringValue !== tokenHash) continue;
         try {
           const parsed = await decryptCloudPayload(f.payload?.stringValue || '', token);
+          const st = f.status?.stringValue || 'CONFIRMED';
+          const items = parsed.items || [];
+          if (st === 'CONFIRMED') {
+            for (const it of items) {
+              pendingSum[it.paper_name] = (pendingSum[it.paper_name] || 0) + (Number(it.qty) || 0);
+            }
+          }
           mine.push({
             docId,
-            status: f.status?.stringValue || 'CONFIRMED',
+            status: st,
+            vendorName: f.vendorName?.stringValue || parsed.vendor_name || '未指定紙行',
+            batchLabel: f.batchLabel?.stringValue || parsed.batch_label || '',
             createdAt: f.createdAt?.stringValue || parsed.created_at || '',
             expectedDate: f.expectedDate?.stringValue || parsed.expected_date || '',
             receivedAt: f.receivedAt?.stringValue || '',
             contactNote: parsed.contact_note || '',
-            items: parsed.items || []
+            items
           });
         } catch {}
       }
+
+      pendingOrderQtyByPaper = pendingSum;
+      clientOrdersListCache = mine;
+      // 依最新待到廠張數重算卡片上的「尚須補叫」張數！
+      recalcAll();
 
       mine.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
       const wrap = document.getElementById('clientOrdersWrap');
@@ -697,19 +853,22 @@
       }
       wrap.style.display = 'block';
       const statusTextMap = {
-        CONFIRMED: '🟡 已確認叫紙・待到廠點收',
-        RECEIVED: '🟢 已到廠點收入庫',
+        CONFIRMED: '🟡 待到廠點收',
+        RECEIVED: '🟢 已點收入庫',
         CANCELLED: '⚪ 已取消'
       };
-      listEl.innerHTML = mine.slice(0, 6).map(o => {
+      listEl.innerHTML = mine.slice(0, 12).map(o => {
         const itemsTxt = o.items.map(it => `<b>${esc(it.paper_name)}</b> ${Number(it.qty).toLocaleString()}張`).join(' ｜ ');
         const dt = o.createdAt ? new Date(o.createdAt).toLocaleString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
         const cancelBtn = o.status === 'CONFIRMED'
           ? `<button type="button" class="btn-cancel-ord" onclick="cancelClientOrder('${esc(o.docId)}')">取消叫紙</button>`
           : '';
+        const batchHtml = o.batchLabel ? `<span class="batch-badge">${esc(o.batchLabel)}</span>` : '';
+        const vendorHtml = `<span class="vendor-badge">紙行：${esc(o.vendorName)}</span>`;
         return `
           <div class="order-item-row">
             <div>
+              ${batchHtml}${vendorHtml}
               <span style="color:#64748b;margin-right:6px;">${esc(dt)}</span>
               ${itemsTxt}
               ${o.expectedDate ? `<span style="color:#475569;margin-left:8px;">(預計到廠 ${esc(o.expectedDate)})</span>` : ''}
@@ -746,24 +905,37 @@
     if (!lastPlanRows.length) return;
     const rawPages = document.getElementById('mPages').value;
     const copies = Number(document.getElementById('mCopies').value || 0).toLocaleString();
-    const lines = [
-      `【本檔發印前叫紙推估清單（插卡＋說明書 ${rawPages}頁/${copies}本）】`,
-      ...lastPlanRows.map(r => {
-        if (r.need <= 0) return `• ${r.name}（${r.category}）：本次不印（餘 ${r.baseStock.toLocaleString()} 張）`;
-        const action = r.exactOrder > 0
-          ? `需叫紙 ${r.suggestOrder.toLocaleString()} 張（最少補 ${r.exactOrder.toLocaleString()} 張）`
-          : `免叫紙（餘料足夠）`;
-        return `• ${r.name}（${r.category}）：預計需 ${r.need.toLocaleString()} 張，餘料 ${r.baseStock.toLocaleString()} 張 → ${action}`;
-      })
-    ];
+    const defaultVendor = (document.getElementById('orderDefaultVendor')?.value || '').trim();
+    const defaultDate = document.getElementById('orderExpectedDate')?.value || '';
+
+    // 依紙行分組整理叫紙明細，方便直接貼給各紙商
+    const byVendor = new Map();
+    for (const r of lastPlanRows) {
+      const qty = Math.max(0, parseInt(document.getElementById(`ordqty-${r.key}`)?.value, 10) || 0);
+      if (qty <= 0) continue;
+      const vnd = (document.getElementById(`ordvnd-${r.key}`)?.value || '').trim() || defaultVendor || '未指定紙行';
+      const dt = (document.getElementById(`orddt-${r.key}`)?.value || '').trim() || defaultDate;
+      if (!byVendor.has(vnd)) byVendor.set(vnd, []);
+      byVendor.get(vnd).push(`  • ${r.name}（${r.category}）：${qty.toLocaleString()} 張${dt ? `（預計 ${dt} 到廠）` : ''}`);
+    }
+
+    const lines = [`【本檔叫紙明細｜插卡＋說明書 ${rawPages}頁/${copies}本】`];
+    if (byVendor.size > 0) {
+      for (const [vnd, items] of byVendor.entries()) {
+        lines.push(`■ 紙行：${vnd}`);
+        lines.push(...items);
+      }
+    } else {
+      lines.push('目前各品項本批實叫張數皆為 0（免叫紙或已叫足）。');
+    }
     const text = lines.join('\n');
     try {
       await navigator.clipboard.writeText(text);
       const msg = document.getElementById('copyPlanMsg');
-      msg.innerText = '已複製！';
+      msg.innerText = '已依紙行複製！';
       setTimeout(() => { msg.innerText = ''; }, 3000);
     } catch {
-      window.prompt('請複製以下叫紙清單：', text);
+      window.prompt('請複製以下分紙行叫紙清單：', text);
     }
   }
 
@@ -922,7 +1094,8 @@
     row.style.display = row.style.display === 'table-row' ? 'none' : 'table-row';
   }
 
-  // 預設預計到廠日為明天（台北時間）
+  // 預設預計到廠日為明天（台北時間）並載入常用紙行清單
+  loadSavedVendors();
   document.getElementById('orderExpectedDate').value = new Date(Date.now() + (8 + 24) * 3600 * 1000).toISOString().slice(0, 10);
   recalcAll();
   loadStock(false);
