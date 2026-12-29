@@ -44,6 +44,7 @@
   .quick-pages span { font-size: 0.76em; color: #64748b; }
   .chip { border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; border-radius: 999px; padding: 2px 9px; font-size: 0.78em; font-weight: 700; cursor: pointer; font-family: inherit; }
   .chip:hover { background: #2563eb; color: #fff; }
+  .page-hint { margin-top: 6px; font-size: 0.78em; font-weight: 700; color: #b45309; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 6px; padding: 4px 8px; }
 
   /* 4品項叫紙結果卡（插卡2種 + 說明書2種，一目了然） */
   .verdict-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
@@ -208,23 +209,24 @@
       <div class="panel">
         <div class="panel-title">
           <strong>操作說明書（聯絡書）</strong>
-          <span>固定 A4 雙面｜16頁/台＋封面4頁(4模)＋裝訂損50</span>
+          <span>騎馬釘｜A4 雙面｜4的倍數｜16頁/台＋封面4頁(4模)＋裝訂損50</span>
         </div>
         <div class="row-inputs">
           <div class="field">
-            <label for="mPages">內頁頁數（頁）</label>
-            <input type="number" id="mPages" value="144" min="0" max="512" step="2" oninput="recalcAll()">
+            <label for="mPages">內頁頁數（騎馬釘・4的倍數）</label>
+            <input type="number" id="mPages" value="144" min="0" max="512" step="4" oninput="recalcAll()" onchange="normalizeManualPages()">
           </div>
           <div class="field">
             <label for="mCopies">印製本數（本）</label>
             <input type="number" id="mCopies" value="4800" min="0" step="100" oninput="recalcAll()">
           </div>
         </div>
+        <div id="mPagesHint" class="page-hint" style="display:none;"></div>
         <div class="quick-pages">
-          <span>快選頁數：</span>
+          <span>快選頁數（4的倍數）：</span>
           <button type="button" class="chip" onclick="setManualPages(40)">40</button>
           <button type="button" class="chip" onclick="setManualPages(52)">52</button>
-          <button type="button" class="chip" onclick="setManualPages(74)">74</button>
+          <button type="button" class="chip" onclick="setManualPages(76)">76</button>
           <button type="button" class="chip" onclick="setManualPages(96)">96</button>
           <button type="button" class="chip" onclick="setManualPages(104)">104</button>
           <button type="button" class="chip" onclick="setManualPages(128)">128</button>
@@ -493,8 +495,34 @@
     loadStock(false);
   }
 
+  function getEffectiveManualPages() {
+    const raw = Math.max(0, Math.min(512, parseInt(document.getElementById('mPages').value, 10) || 0));
+    return raw > 0 ? Math.min(512, Math.ceil(raw / 4) * 4) : 0;
+  }
+
+  function normalizeManualPages() {
+    const inp = document.getElementById('mPages');
+    const hint = document.getElementById('mPagesHint');
+    const raw = Math.max(0, Math.min(512, parseInt(inp.value, 10) || 0));
+    if (raw > 0 && raw % 4 !== 0) {
+      const rounded = Math.min(512, Math.ceil(raw / 4) * 4);
+      inp.value = rounded;
+      if (hint) {
+        hint.textContent = `騎馬釘頁數須為 4 的倍數，已自動進位為 ${rounded} 頁`;
+        hint.style.display = 'block';
+      }
+    } else {
+      inp.value = raw;
+      if (hint) hint.style.display = 'none';
+    }
+    recalcAll();
+  }
+
   function setManualPages(p) {
-    document.getElementById('mPages').value = p;
+    const rounded = p > 0 ? Math.min(512, Math.ceil(p / 4) * 4) : 0;
+    document.getElementById('mPages').value = rounded;
+    const hint = document.getElementById('mPagesHint');
+    if (hint) hint.style.display = 'none';
     recalcAll();
   }
 
@@ -595,16 +623,25 @@
     const sNet = Math.max(0, parseInt(document.getElementById('cSynthNet').value, 10) || 0);
     const sNeed = sPlates > 0 ? sPlates * (sNet + spoilage) : 0;
 
-    // 3. 說明書內頁：G1-80P雪
-    const rawPages = Math.max(0, parseInt(document.getElementById('mPages').value, 10) || 0);
+    // 3. 說明書內頁：G1-80P雪（騎馬釘：頁數必為 4 的倍數）
+    const rawPages = Math.max(0, Math.min(512, parseInt(document.getElementById('mPages').value, 10) || 0));
+    const effPages = rawPages > 0 ? Math.min(512, Math.ceil(rawPages / 4) * 4) : 0;
+    const hintEl = document.getElementById('mPagesHint');
+    if (hintEl) {
+      if (rawPages > 0 && rawPages % 4 !== 0) {
+        hintEl.textContent = `⚠️ 騎馬釘須為 4 的倍數，目前自動以 ${effPages} 頁試算（離開欄位將自動進位）`;
+        hintEl.style.display = 'block';
+      } else if (hintEl.textContent.startsWith('⚠️')) {
+        hintEl.style.display = 'none';
+      }
+    }
     const copies = Math.max(0, parseInt(document.getElementById('mCopies').value, 10) || 0);
     let innerNeed = 0;
     let innerDetail = '尚未輸入頁數/本數';
     let coverNeed = 0;
     let coverDetail = '尚未輸入本數';
 
-    if (rawPages > 0 && copies > 0) {
-      const effPages = Math.ceil(rawPages / 4) * 4;
+    if (effPages > 0 && copies > 0) {
       let fullSig = Math.floor(effPages / 16);
       const rem = effPages % 16;
       let halfSig = 0;
@@ -622,7 +659,7 @@
       if (fullSig) parts.push(`${fullSig}全台`);
       if (halfSig) parts.push(`${halfSig}半台`);
       if (quarterSig) parts.push(`${quarterSig}零台`);
-      innerDetail = `<b>${fullSig + halfSig + quarterSig}台</b>（${parts.join('+')}｜${rawPages}頁/${copies.toLocaleString()}本）`;
+      innerDetail = `<b>${fullSig + halfSig + quarterSig}台</b>（${parts.join('+')}｜${effPages}頁/${copies.toLocaleString()}本）`;
 
       // 4. 說明書封面：G1K-300P銅西（固定4頁/4模，放數固定100）
       const coverSpoilage = 100;
@@ -745,7 +782,7 @@
     btn.innerText = '送出中...';
     try {
       const tokenHash = await getCloudDocId(token);
-      const rawPages = document.getElementById('mPages').value || '0';
+      const rawPages = String(getEffectiveManualPages());
       const copies = document.getElementById('mCopies').value || '0';
       const cPlates = document.getElementById('cCopperPlates').value || '0';
       const sPlates = document.getElementById('cSynthPlates').value || '0';
@@ -903,7 +940,7 @@
 
   async function copyFullOrderPlan() {
     if (!lastPlanRows.length) return;
-    const rawPages = document.getElementById('mPages').value;
+    const rawPages = getEffectiveManualPages();
     const copies = Number(document.getElementById('mCopies').value || 0).toLocaleString();
     const defaultVendor = (document.getElementById('orderDefaultVendor')?.value || '').trim();
     const defaultDate = document.getElementById('orderExpectedDate')?.value || '';
