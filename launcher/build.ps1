@@ -77,16 +77,16 @@ if ($LASTEXITCODE -ne 0) {
     throw "csc compilation failed with exit code $LASTEXITCODE"
 }
 
-# 3. Create sample server.txt in release/ so it works out-of-the-box and stays flexible
-$serverTxtPath = Join-Path $releaseDir "server.txt"
-if (-not (Test-Path $serverTxtPath)) {
-    $sample = @"
-# 全家用紙查詢 - 連線設定檔（可填完整網址，或只填專屬 Token 代碼）
-# 若刪除此檔案，程式首次開啟會跳出設定視窗並記住使用者輸入的代碼
+# 3. Create optional server.example.txt (exe works standalone with built-in default token; rename to server.txt to override for another client)
+$oldServerTxt = Join-Path $releaseDir "server.txt"
+if (Test-Path $oldServerTxt) { Remove-Item $oldServerTxt -Force }
+$exampleTxtPath = Join-Path $releaseDir "server.example.txt"
+$sample = @"
+# 選用設定檔：如要給其他客戶使用，請將檔名改為 server.txt 放在 全家用紙查詢.exe 旁邊
+# 內容填入該客戶的專屬 Token 代碼或完整網址即可覆蓋內建預設值 (jielong_demo)
 https://mafia6248.github.io/cardhome-paper-stock/?token=jielong_demo
 "@
-    [System.IO.File]::WriteAllText($serverTxtPath, $sample, (New-Object System.Text.UTF8Encoding($false)))
-}
+[System.IO.File]::WriteAllText($exampleTxtPath, $sample, (New-Object System.Text.UTF8Encoding($false)))
 
 $fi = Get-Item $exeOut
 Write-Output "BUILD_OK: $($fi.FullName) ($($fi.Length) bytes)"

@@ -18,6 +18,7 @@ namespace CardHomePaperLauncher
     static class Program
     {
         private const string DefaultBaseUrl = "https://mafia6248.github.io/cardhome-paper-stock/";
+        private const string DefaultToken = "jielong_demo";
 
         [STAThread]
         static void Main(string[] args)
@@ -85,10 +86,10 @@ namespace CardHomePaperLauncher
                 }
             }
 
-            // 3. If no config found (or --config requested), prompt once with a clean setup dialog
-            if (string.IsNullOrWhiteSpace(targetUrl))
+            // 3. Only show config dialog when explicitly requested via --config / --reset
+            if (forceConfig)
             {
-                string existing = TryReadRawFirstValue(localServerTxt) ?? TryReadRawFirstValue(userServerTxt) ?? "";
+                string existing = TryReadRawFirstValue(localServerTxt) ?? TryReadRawFirstValue(userServerTxt) ?? DefaultToken;
                 string inputVal;
                 bool remember;
                 if (!ShowConfigDialog(existing, out inputVal, out remember))
@@ -109,6 +110,11 @@ namespace CardHomePaperLauncher
                         // Ignore storage error and still launch
                     }
                 }
+            }
+            else if (string.IsNullOrWhiteSpace(targetUrl))
+            {
+                // 4. Single-file default: launch immediately with built-in default token (no popup)
+                targetUrl = BuildTargetUrl(DefaultBaseUrl, DefaultToken);
             }
 
             if (string.IsNullOrWhiteSpace(targetUrl))
@@ -213,8 +219,8 @@ namespace CardHomePaperLauncher
             using (Form form = new Form())
             {
                 form.Text = "全家用紙查詢 - 連線設定";
-                form.Width = 480;
-                form.Height = 250;
+                form.Width = 500;
+                form.Height = 275;
                 form.FormBorderStyle = FormBorderStyle.FixedDialog;
                 form.StartPosition = FormStartPosition.CenterScreen;
                 form.MaximizeBox = false;
@@ -227,7 +233,7 @@ namespace CardHomePaperLauncher
                     Text = "請輸入專屬查詢代碼（Token）或完整查詢網址：",
                     Left = 20,
                     Top = 18,
-                    Width = 425,
+                    Width = 445,
                     AutoSize = false,
                     Font = new Font("Microsoft JhengHei", 10.5f, FontStyle.Bold),
                     ForeColor = Color.FromArgb(30, 58, 138)
@@ -237,18 +243,18 @@ namespace CardHomePaperLauncher
                 {
                     Left = 20,
                     Top = 50,
-                    Width = 425,
+                    Width = 445,
                     Text = initialValue ?? "",
                     Font = new Font("Microsoft JhengHei", 10.5f)
                 };
 
                 Label hintLbl = new Label
                 {
-                    Text = "範例：jielong_demo　或　https://mafia6248.github.io/cardhome-paper-stock/?token=...\n（也可直接將 server.txt 放在此程式旁邊，點開即自動連線）",
+                    Text = "範例：jielong_demo 或 https://mafia6248.github.io/cardhome-paper-stock/?token=...\n（也可放 server.txt 在此程式旁邊來覆蓋預設設定）",
                     Left = 20,
-                    Top = 84,
-                    Width = 425,
-                    Height = 42,
+                    Top = 86,
+                    Width = 445,
+                    Height = 52,
                     Font = new Font("Microsoft JhengHei", 8.5f),
                     ForeColor = Color.FromArgb(100, 116, 139)
                 };
@@ -257,8 +263,8 @@ namespace CardHomePaperLauncher
                 {
                     Text = "記住此設定，下次雙擊直接開啟（加 --config 可重設）",
                     Left = 20,
-                    Top = 132,
-                    Width = 425,
+                    Top = 146,
+                    Width = 445,
                     Checked = true,
                     Font = new Font("Microsoft JhengHei", 9.5f)
                 };
@@ -266,10 +272,10 @@ namespace CardHomePaperLauncher
                 Button btnOk = new Button
                 {
                     Text = "開啟查詢",
-                    Left = 255,
-                    Top = 166,
+                    Left = 275,
+                    Top = 184,
                     Width = 95,
-                    Height = 34,
+                    Height = 36,
                     BackColor = Color.FromArgb(37, 99, 235),
                     ForeColor = Color.White,
                     FlatStyle = FlatStyle.Flat,
@@ -281,10 +287,10 @@ namespace CardHomePaperLauncher
                 Button btnCancel = new Button
                 {
                     Text = "取消",
-                    Left = 358,
-                    Top = 166,
+                    Left = 378,
+                    Top = 184,
                     Width = 87,
-                    Height = 34,
+                    Height = 36,
                     DialogResult = DialogResult.Cancel
                 };
 
