@@ -741,10 +741,17 @@
 
       const sel = document.getElementById('periodSelect');
       if (data.available_periods && data.available_periods.length > 0) {
-        const activeStart = data.period?.start || data.available_periods[0].start;
-        sel.innerHTML = data.available_periods.map(p =>
-          `<option value="${esc(p.start)}" ${p.start === activeStart ? 'selected' : ''}>${esc(p.label)}</option>`
-        ).join('');
+        // 客戶版只顯示「本檔」與「上一期」
+        const recentPeriods = data.available_periods.slice(0, 2);
+        const activeStart = recentPeriods.some(p => p.start === data.period?.start)
+          ? data.period.start
+          : recentPeriods[0].start;
+        sel.innerHTML = recentPeriods.map((p, i) => {
+          const label = i === 0
+            ? p.label
+            : (p.label.startsWith('上一期') ? p.label : `上一期｜${p.label}`);
+          return `<option value="${esc(p.start)}" ${p.start === activeStart ? 'selected' : ''}>${esc(label)}</option>`;
+        }).join('');
       }
 
       loadedItems = data.items || [];
