@@ -1,0 +1,5 @@
+# Local launcher release artifacts & client-specific config (never commit client tokens to public repo)
+server.txt
+release/
+*.exe
+*.ico
