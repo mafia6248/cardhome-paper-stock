@@ -79,6 +79,7 @@
   .vb-num.idle { color: #64748b; }
   .vb-meta { font-size: 0.8em; color: #475569; line-height: 1.6; border-top: 1px dashed #cbd5e1; padding-top: 6px; }
   .vb-meta b { color: #0f172a; }
+  .vb-need-line { font-size: 1.32rem; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; line-height: 1.35; margin: 4px 0; }
   .vb-debt-tag { display: inline-block; background: #fee2e2; color: #b91c1c; font-size: 0.76em; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-top: 3px; }
 
   /* 下方：即時庫存查詢表 */
@@ -531,7 +532,7 @@
       <div class="vb-num ${state}">${mainText}</div>
       <div class="vb-meta">
         <div>${cfg.detailLine}</div>
-        <div>本檔預計需：<b>${cfg.need.toLocaleString()}</b> 張</div>
+        <div class="vb-need-line">本檔預計需：${cfg.need.toLocaleString()} 張</div>
         <div>${baseLbl}：<b>${usableStock.toLocaleString()}</b> 張</div>
         ${exactOrder > 0 ? `<div>實際尚缺：<b>${exactOrder.toLocaleString()} 張</b></div>` : ''}
       </div>
